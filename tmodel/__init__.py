@@ -8,7 +8,7 @@ Four models, built for training by :func:`tmodel.models.build_model`:
   ``RoFormerModel`` (encoder) and ``RoFormerForCausalLM`` (decoder). RoPE.
 * ``alibi``    -- :class:`ALiBiTransformer`, ``nn.Transformer`` (encoder-decoder, 4 + 4
   layers) with the symmetric ALiBi attention bias. No positional encoding.
-* ``alibi_masked`` -- ``tmodel.alibi_masked``'s ``ALiBiTransformer``: ALiBi with scaled,
+* ``alibi_dampened_masked`` -- ``tmodel.alibi_dampened_masked``'s ``ALiBiTransformer``: ALiBi with scaled,
   clamped slopes, and half the encoder heads causal, half future-only.
 
 RoFormer is not imported here: it needs ``transformers>=5``, and importing it eagerly

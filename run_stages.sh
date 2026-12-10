@@ -1,27 +1,11 @@
 #!/bin/bash
-# Train ALiBi with half-causal / half-future encoder heads (alibi_masked) on BABILong
+# Train ALiBi with half-causal / half-future encoder heads (alibi_dampened_masked) on BABILong
 # with the three-stage curriculum of train.py. The other arms are commented out in RUNS.
 #
 #   bash run_stages.sh              # one Slurm job per model
 #   bash run_stages.sh --local      # run here, one after another
 #   bash run_stages.sh --dry-run    # list what would run
-#
-# Training lengths are 0k-2k; after every stage each model is also evaluated at 4k and 8k.
-# Extra flags for train.py go in EXTRA, e.g. EXTRA="--epochs 2 2 2", or
-# EXTRA="--train_len 0k --eval_lens 0k" for the bare facts only.
-#
-# The data is downloaded from the Hugging Face Hub by train.py itself (see
-# load_dataset.py) and cached under HF_HOME. Compute nodes without outbound network
-# need that cache filled beforehand, and HF_HUB_OFFLINE=1.
-#
-# Each model is one wandb run (train loss per step, validation per epoch, accuracy by
-# length per stage). Jobs need credentials on the compute nodes: `wandb login` on a
-# shared home or WANDB_API_KEY. WANDB_MODE=offline logs locally for a later `wandb sync`;
-# disabled turns it off.
-#
-# The Python environment is set up by the job itself: the virtualenv at VENV_DIR is
-# created on first use and filled from requirement.txt. Nothing has to be installed by
-# hand first.
+
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -58,12 +42,13 @@ MODE="${1:-slurm}"
 
 # name | model flags
 RUNS=(
-    "alibi_masked_s${SEED}|--model alibi_masked"
+    # "alibi_dampened_masked_s${SEED}|--model alibi_dampened_masked"
     # "roformer_s${SEED}|--model roformer"
-    "alibi_s${SEED}|--model alibi"
+    # "alibi_s${SEED}|--model alibi"
     # "transformer_mask_penone_encB_s${SEED}|--model transformer_mask --encoder_mask B"
     # "transformer_mask_pesinusoidal_encB_s${SEED}|--model transformer_mask --encoder_mask B --pe sinusoidal"
-    "transformer_mask_penone_encCCCCFFFF_s${SEED}|--model transformer_mask --encoder_mask CCCCFFFF"
+    # "transformer_mask_penone_encCCCCFFFF_s${SEED}|--model transformer_mask --encoder_mask CCCCFFFF"
+    "alibi_undampened_masked_s${SEED} |--model alibi_undampened_masked"
     # "transformer_mask_penone_encCCCCCCCC_s${SEED}|--model transformer_mask --encoder_mask CCCCCCCC"
 )
 
