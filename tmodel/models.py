@@ -2,10 +2,11 @@
 import torch
 import torch.nn as nn
 
-from . import alibi, alibi_dampened_masked
+from . import alibi, alibi_dampened_masked, alibi_undampened_masked
 from .maskedVanilla import TransformerMask
 
-MODEL_TYPES = ("transformer_mask", "roformer", "alibi", "alibi_dampened_masked")
+MODEL_TYPES = ("transformer_mask", "roformer", "alibi", "alibi_dampened_masked",
+               "alibi_undampened_masked")
 # Positional encodings for transformer_mask. nn.Transformer ships none, so "sinusoidal"
 # comes from torch_geometric; roformer and the alibi models carry their own.
 PE_TYPES = ("none", "sinusoidal")
@@ -297,12 +298,27 @@ class ALiBiDampenedMaskedLM(ALiBiLM):
             f"encoder heads half causal / half future")
 
 
+class UndampenedAlibiMaskLM(ALiBiLM):
+    """:class:`ALiBiLM` built on ``tmodel.alibi_undampened_masked``.
+
+    The plain symmetric ALiBi bias (standard slopes, no scaling, no clamp), with half
+    the encoder heads causal and half future-only (``causal_future_block``). Unlike
+    :class:`ALiBiDampenedMaskedLM` the two halves do not share slopes: the causal heads
+    take the four steepest and the future-only heads the four shallowest. The decoder is
+    the same as :class:`ALiBiLM`'s. Sizes from ``tmodel/alibi_undampened_masked/config.py``.
+    """
+
+    NAME = "alibi_undampened_masked"
+    PACKAGE = alibi_undampened_masked
+    BIAS = "symmetric ALiBi, encoder heads half causal / half future"
+
+
 def build_model(model_type: str, vocab_size: int, pad_token_id: int, *,
                 mask_spec: str = "B", pe: str = "none", max_len: int = 2176,
                 dropout: float | None = None) -> TokenLM:
     """Build one of :data:`MODEL_TYPES` with the shared ``model(src, tgt_in)`` interface.
 
-    ``transformer_mask``, ``alibi`` and ``alibi_dampened_masked`` use their library's default
+    ``transformer_mask`` and the ``alibi`` models use their library's default
     sizes (``nn.Transformer``'s and ``ALiBiConfig``'s), with tied embeddings and pre-norm;
     ``roformer`` is sized to match ``transformer_mask`` (see :class:`RoFormerLM`). The
     only arguments are what the data dictates:
@@ -326,4 +342,6 @@ def build_model(model_type: str, vocab_size: int, pad_token_id: int, *,
         return ALiBiLM(vocab_size, pad_token_id, dropout)
     if model_type == "alibi_dampened_masked":
         return ALiBiDampenedMaskedLM(vocab_size, pad_token_id, dropout)
+    if model_type == "alibi_undampened_masked":
+        return UndampenedAlibiMaskLM(vocab_size, pad_token_id, dropout)
     raise ValueError(f"unknown model {model_type!r}; expected one of {MODEL_TYPES}")

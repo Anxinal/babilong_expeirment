@@ -1,5 +1,5 @@
 #!/bin/bash
-# Train ALiBi with half-causal / half-future encoder heads (alibi_dampened_masked) on BABILong
+# Train ALiBi with half-causal / half-future encoder heads (alibi_undampened_masked) on BABILong
 # with the three-stage curriculum of train.py. The other arms are commented out in RUNS.
 #
 #   bash run_stages.sh              # one Slurm job per model
@@ -48,7 +48,7 @@ RUNS=(
     # "transformer_mask_penone_encB_s${SEED}|--model transformer_mask --encoder_mask B"
     # "transformer_mask_pesinusoidal_encB_s${SEED}|--model transformer_mask --encoder_mask B --pe sinusoidal"
     # "transformer_mask_penone_encCCCCFFFF_s${SEED}|--model transformer_mask --encoder_mask CCCCFFFF"
-    "alibi_undampened_masked_s${SEED} |--model alibi_undampened_masked"
+    "alibi_undampened_masked_s${SEED}|--model alibi_undampened_masked"
     # "transformer_mask_penone_encCCCCCCCC_s${SEED}|--model transformer_mask --encoder_mask CCCCCCCC"
 )
 

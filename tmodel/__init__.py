@@ -10,6 +10,8 @@ Four models, built for training by :func:`tmodel.models.build_model`:
   layers) with the symmetric ALiBi attention bias. No positional encoding.
 * ``alibi_dampened_masked`` -- ``tmodel.alibi_dampened_masked``'s ``ALiBiTransformer``: ALiBi with scaled,
   clamped slopes, and half the encoder heads causal, half future-only.
+* ``alibi_undampened_masked`` -- ``tmodel.alibi_undampened_masked``'s ``ALiBiTransformer``: plain ALiBi
+  slopes, and half the encoder heads causal, half future-only.
 
 RoFormer is not imported here: it needs ``transformers>=5``, and importing it eagerly
 would make every model depend on that. Import it from ``tmodel.roformer`` directly.
